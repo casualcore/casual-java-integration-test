@@ -26,7 +26,7 @@ dependencies {
     //https://docs.gradle.org/current/userguide/resolving_specific_artifacts.html @extension to select ear, not jar.
     downloadCasualCallerRuntimeOnly "se.laz.casual:casual-caller-app:${casualCallerVersion}@ear"
 
-    downloadGson "com.google.code.gson:gson:2.10.1"
+    downloadGsonRuntimeOnly "com.google.code.gson:gson:2.10.1"
 }
 
 tasks.register('downloadCasualJava', Copy)
