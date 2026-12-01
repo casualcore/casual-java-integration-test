@@ -9,6 +9,7 @@ apply plugin: "java-library"
 sourceSets {
     downloadCasualJava
     downloadCasualCaller
+    downloadGson
 }
 def casualJavaVersion = System.getenv("CASUAL_JAVA_VERSION") ?: "3.4.3"
 def casualCallerVersion = System.getenv("CASUAL_CALLER_VERSION") ?: "3.3.2"
@@ -24,16 +25,24 @@ dependencies {
 
     //https://docs.gradle.org/current/userguide/resolving_specific_artifacts.html @extension to select ear, not jar.
     downloadCasualCallerRuntimeOnly "se.laz.casual:casual-caller-app:${casualCallerVersion}@ear"
+
+    downloadGson "com.google.code.gson:gson:2.10.1"
 }
 
-task downloadCasualJava( type: Copy)
+tasks.register('downloadCasualJava', Copy)
 {
     from sourceSets.downloadCasualJava.runtimeClasspath
     into 'build/runtime/'
 }
 
-task downloadCasualCaller( type: Copy)
+tasks.register('downloadCasualCaller', Copy)
 {
     from sourceSets.downloadCasualCaller.runtimeClasspath
+    into 'build/runtime/'
+}
+
+tasks.register('downloadGson', Copy)
+{
+    from sourceSets.downloadGson.runtimeClasspath
     into 'build/runtime/'
 }
