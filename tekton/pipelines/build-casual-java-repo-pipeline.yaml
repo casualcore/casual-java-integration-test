@@ -73,6 +73,21 @@ spec:
           type: string
         version:
           type: string
+    - name: add-gson-artifacts
+      description: "Add GSON to the image build"
+      type: string
+      default: "false"
+    - name: docker
+      type: object
+      description: "Docker settings. Context, relative to workspace. Dockerfile relative to context."
+      properties:
+        context:
+          type: string
+        dockerfile:
+          type: string
+      default:
+        context: "./casual-java-integration-test/images/casual-java/docker/"
+        dockerfile: "Dockerfile"
   tasks:
     - name: clone-casual-java-integration-test
       taskRef:
@@ -220,6 +235,10 @@ spec:
           value: "$(params.repository-casual-caller.build)"
         - name: built-casual-java-test-apps
           value: "$(params.repository-casual-java-test-apps.build)"
+        - name: download-gson-artifacts
+          value: "$(params.add-gson-artifacts)"
+        - name: artifact-destination
+          value: "$(params.docker.context)/files"
       workspaces:
         - name: source
           workspace: pipeline-workspace
@@ -232,9 +251,9 @@ spec:
         name: buildah
       params:
         - name: DOCKERFILE
-          value: ./casual-java-integration-test/images/casual-java/docker/Dockerfile
+          value: "$(params.docker.context)/$(params.docker.dockerfile)"
         - name: CONTEXT
-          value: ./casual-java-integration-test/images/casual-java/docker/
+          value: "$(params.docker.context)"
         - name: IMAGE
           value: $(params.image-registry)/$(params.casual-java-image.name):$(params.casual-java-image.version)
         - name: BUILD_ARGS

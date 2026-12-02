@@ -17,6 +17,26 @@ Monitor and wait for all resources to become ready:
 kubectl get pods --namespace tekton-pipelines --watch
 ```
 
+### Dashboard
+
+Optionally install the tekton dashboard:
+
+https://tekton.dev/docs/dashboard/
+For read/write access use:
+```shell
+kubectl apply --filename https://infra.tekton.dev/tekton-releases/dashboard/latest/release-full.yaml
+```
+
+To access, start a proxy:
+
+```shell
+kubectl proxy
+```
+
+Navigate to:
+
+
+
 ## Tasks
 Where possible existing tekton tasks from artifact hub are used.
 When a custom task is required it is provided within the `tasks` folder.

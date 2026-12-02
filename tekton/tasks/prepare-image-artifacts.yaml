@@ -38,10 +38,14 @@ spec:
     - name: built-casual-java-test-apps
       description: Boolean specifying if casual-java-test-apps has been built from source.
       type: string
+    - name: download-gson-artifacts
+      description: Boolean specifying if GSON artifacts should be downloaded for the build.
+      type: string
+      default: "false"
     - name: artifact-destination
       description: Destination for downloaded or built artifacts.
       type: string
-      default: "$(workspaces.source.path)/casual-java-integration-test/images/casual-java/docker/files"
+      default: "./casual-java-integration-test/images/casual-java/docker/files"
   results:
     - name: casual-java-version
       description: Version of casual java artifacts.
@@ -76,7 +80,7 @@ spec:
         - name: CASUAL_JAVA_INTEGRATION_TEST_SRC
           value: "$(params.casual-java-integration-test-src)"
         - name: DESTINATION
-          value: "$(params.artifact-destination)"
+          value: "$(workspaces.source.path)/$(params.artifact-destination)"
         - name: GRADLE_USER_HOME
           value: $(workspaces.cache.path)
       workingDir: "$(params.casual-java-integration-test-src)"
@@ -104,7 +108,7 @@ spec:
         - name: CASUAL_JAVA_SRC
           value: "$(params.casual-java-src)"
         - name: DESTINATION
-          value: "$(params.artifact-destination)"
+          value: "$(workspaces.source.path)/$(params.artifact-destination)"
       workingDir: $(workspaces.source.path)
       script: |
         #!/usr/bin/bash
@@ -124,7 +128,7 @@ spec:
         - name: CASUAL_JAVA_INTEGRATION_TEST_SRC
           value: "$(params.casual-java-integration-test-src)"
         - name: DESTINATION
-          value: "$(params.artifact-destination)"
+          value: "$(workspaces.source.path)/$(params.artifact-destination)"
         - name: GRADLE_USER_HOME
           value: $(workspaces.cache.path)
       workingDir: "$(params.casual-java-integration-test-src)"
@@ -152,7 +156,7 @@ spec:
         - name: CASUAL_CALLER_SRC
           value: "$(params.casual-caller-src)"
         - name: DESTINATION
-          value: "$(params.artifact-destination)"
+          value: "$(workspaces.source.path)/$(params.artifact-destination)"
       workingDir: $(workspaces.source.path)
       script: |
         #!/usr/bin/bash
@@ -172,7 +176,7 @@ spec:
         - name: CASUAL_JAVA_SRC
           value: "$(params.casual-java-src)"
         - name: DESTINATION
-          value: "$(params.artifact-destination)/configs"
+          value: "$(workspaces.source.path)/$(params.artifact-destination)/configs"
       workingDir: $(workspaces.source.path)
       script: |
         #!/usr/bin/bash
@@ -189,7 +193,7 @@ spec:
         - name: CASUAL_JAVA_TEST_APPS_SRC
           value: "$(params.casual-java-test-apps-src)"
         - name: DESTINATION
-          value: "$(params.artifact-destination)"
+          value: "$(workspaces.source.path)/$(params.artifact-destination)"
       workingDir: $(workspaces.source.path)
       script: |
         #!/usr/bin/bash
@@ -201,5 +205,31 @@ spec:
         pwd
       when:
         - input: "$(params.built-casual-java-test-apps)"
+          operator: in
+          values: [ "true" ]
+    - name: download-artifacts-gson
+      image: $(params.IMAGE)
+      env:
+        - name: CASUAL_JAVA_INTEGRATION_TEST_SRC
+          value: "$(params.casual-java-integration-test-src)"
+        - name: DESTINATION
+          value: "$(workspaces.source.path)/$(params.artifact-destination)"
+        - name: GRADLE_USER_HOME
+          value: $(workspaces.cache.path)
+      workingDir: "$(params.casual-java-integration-test-src)"
+      script: |
+        #!/usr/bin/bash
+        set -e             
+        cmd="./gradlew --no-daemon downloadGson"
+        echo "Running gradle task with command below"
+        echo "$cmd"
+        eval "$cmd"
+        echo "Copying downloaded artifacts"
+        cp $CASUAL_JAVA_INTEGRATION_TEST_SRC/build/runtime/* $DESTINATION        
+        ls -l $DESTINATION
+        cd $DESTINATION
+        pwd
+      when:
+        - input: "$(params.download-gson-artifacts)"
           operator: in
           values: [ "true" ]

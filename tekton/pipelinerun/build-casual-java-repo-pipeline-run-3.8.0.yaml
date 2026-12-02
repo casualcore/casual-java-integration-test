@@ -19,7 +19,7 @@ spec:
     - name: build-image
       value: docker.io/library/eclipse-temurin:21-jdk-ubi10-minimal@sha256:99f2355da072604f23a998566fc3ec733d55075787a4370586d1a97c221e0b18
     - name: image-registry
-      value: 192.168.1.93:32000
+      value: 192.168.1.84:32000
     - name: repository-casual-java-integration-test
       value:
         revision: "feature/casual-java-versions-matrix"
