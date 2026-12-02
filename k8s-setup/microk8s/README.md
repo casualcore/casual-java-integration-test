@@ -97,3 +97,55 @@ If you want to use the dashboard, enable the following plugin:
 microk8s enable dashboard
 ```
 
+
+## Habor installation
+
+microk8s enable metallb
+microk8s enable ingress
+
+microk8s helm3 repo add harbor https://helm.goharbor.io
+microk8s helm3 repo update
+microk8s helm3 install harbor harbor/harbor \
+--namespace harbor-system \
+--create-namespace \
+--set expose.type=ingress \
+--set expose.ingress.hosts.core=harbor.local \
+--set externalURL=https://harbor.local
+
+kubectl -n harbor-system get ingress
+
+add harbor.local to /etc/hosts with external ip shown above
+
+Login to harbor and create proxy projects for each of the mirrors:
+docker.io
+quay.io
+gcr.io
+ghcr.io
+
+Add to /var/snap/microk8s/current/args/certs.d/
+
+`_default/hosts.toml`
+```toml
+[host."https://harbor.local:443/v2/dockerhub-proxy-cache"]
+  capabilities = ["pull","resolve"]
+  override_path = true
+  skip_verify = true
+
+[host."https://harbor.local:443/v2/quay-proxy-cache"]
+  capabilities = ["pull","resolve"]
+  override_path = true
+  skip_verify = true
+
+[host."https://harbor.local:443/v2/ghcr-proxy-cache"]
+  capabilities = ["pull","resolve"]
+  override_path = true
+  skip_verify = true
+
+[host."https://harbor.local:443/v2/gcr-proxy-cache"]
+  capabilities = ["pull","resolve"]
+  override_path = true
+  skip_verify = true
+```
+
+test:
+microk8s ctr --debug image pull --hosts-dir "/var/snap/microk8s/current/args/certs.d/" quay.io/wildfly/wildfly:39.0.1.Final-2-jdk21
