@@ -14,7 +14,7 @@ spec:
               storage: 1Gi
   params:
     - name: image-registry
-      value: 127.0.0.1:32000
+      value: harbor.local:443/library
     - name: casual-image
       value:
         name: "casual"

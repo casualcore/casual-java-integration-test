@@ -17,7 +17,7 @@ spec:
         claimName: build-cache-pvc
   params:
     - name: image-registry
-      value: 192.168.1.93:32000
+      value: harbor.local:443/library
     - name: repository-casual-java-integration-test
       value:
         revision: "feature/casual-java-versions-matrix"

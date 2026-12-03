@@ -17,12 +17,15 @@ public class CasualJavaResources
 {
 
     public static final String CASUAL_JAVA_CONTAINER_NAME = "casual-java";
-    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_2_46 = "127.0.0.1:32000/casual-java:3.2.46";
-    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_3_9 = "127.0.0.1:32000/casual-java:3.3.9";
-    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_4_8 = "127.0.0.1:32000/casual-java:3.4.8";
-    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_5_1 = "127.0.0.1:32000/casual-java:3.5.1";
-    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_7_4 = "127.0.0.1:32000/casual-java:3.7.4";
-    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_8_0 = "127.0.0.1:32000/casual-java:3.8.0";
+
+    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_2_46 = "harbor.local:443/library/casual-java:3.2.46";
+    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_2_47 = "harbor.local:443/library/casual-java:3.2.47";
+    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_2_49 = "harbor.local:443/library/casual-java:3.2.49";
+    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_2_49_GSON = "harbor.local:443/library/casual-java:3.2.49-gson";
+    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_4_8 = "harbor.local:443/library/casual-java:3.4.8";
+    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_7_4 = "harbor.local:443/library/casual-java:3.7.4";
+    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_8_0 = "harbor.local:443/library/casual-java:3.8.0";
+    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_8_0_GSON = "harbor.local:443/library/casual-java:3.8.0-gson";
 
     public static final String CASUAL_JAVA_CONTAINER_IMAGE = CASUAL_JAVA_CONTAINER_IMAGE_3_8_0;
     public static final String SIMPLE_CASUAL_JAVA_POD_NAME = "casual-java";
@@ -61,6 +64,7 @@ public class CasualJavaResources
                     .addNewEnv().withName( "CASUAL_FIELD_TABLE" ).withValue( "/opt/jboss/wildfly/casual/configs/casual-fields.json" ).endEnv()
                     .addNewEnv().withName( "CASUAL_NETWORK_OUTBOUND_ENABLE_LOGHANDLER" ).withValue( "false" ).endEnv()
                     .addNewEnv().withName( "CASUAL_NETWORK_INBOUND_ENABLE_LOGHANDLER" ).withValue( "false" ).endEnv()
+                    //.addNewEnv().withName( "JAVA_OPTS" ).withValue( "-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=9991" ).endEnv()
                 .endContainer()
             .endSpec()
         .build();
