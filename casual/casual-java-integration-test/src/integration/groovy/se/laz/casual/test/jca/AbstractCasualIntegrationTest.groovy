@@ -6,6 +6,7 @@
 
 package se.laz.casual.test.jca
 
+import io.fabric8.kubernetes.api.model.ConfigMap
 import io.fabric8.kubernetes.api.model.Pod
 import jakarta.json.Json
 import jakarta.json.JsonObject
@@ -15,11 +16,15 @@ import se.laz.casual.test.Http
 import se.laz.casual.test.tdk8s.TestKube
 import se.laz.casual.test.tdk8s.connection.KubeConnection
 import se.laz.casual.test.tdk8s.exec.ExecResult
+import se.laz.casual.test.tdk8s.resources.ConfigMapFactory
+import se.laz.casual.test.tdk8s.resources.FileMount
 import se.laz.casual.test.tdk8s.resources.ImageUpdater
+import se.laz.casual.test.tdk8s.resources.VolumeMounter
 import spock.lang.Shared
 import spock.lang.Specification
 
 import java.net.http.HttpResponse
+import java.nio.file.Paths
 import java.util.concurrent.TimeUnit
 
 /**
@@ -44,7 +49,22 @@ abstract class AbstractCasualIntegrationTest extends Specification
 
         Pod casualJavaPod = CasualJavaResources.SIMPLE_CASUAL_JAVA_POD
 
+        ConfigMap config = ConfigMapFactory.fromFile( "casual-java-config", Paths.get( "src/integration/resources/casual-config-inbound-discover.json") )
+        String configFile = "/opt/jboss/wildfly/casual-config.json"
+        FileMount fileMount = FileMount.newBuilder(  ).configMap( config ).mountPath( configFile ).build(  )
+        casualJavaPod = VolumeMounter.mount( casualJavaPod, fileMount )
+
+        casualJavaPod = casualJavaPod.edit(  ).editSpec(  ).editContainer( 0 )
+                .addNewEnv(  )
+                .withName( "CASUAL_CONFIG_FILE" )
+                .withValue( configFile )
+                .endEnv(  )
+                .endContainer(  )
+                .endSpec(  )
+                .build(  )
+
         tk = TestKube.newBuilder(  )
+                .addConfigMap( "casual-java-config", config )
                 .addPod( CasualResources.SIMPLE_CASUAL_POD_NAME, casualPod )
                 .addPod( CasualJavaResources.SIMPLE_CASUAL_JAVA_POD_NAME, casualJavaPod )
                 .addService( "casual-svc", CasualResources.SIMPLE_CASUAL_SERVICE )
