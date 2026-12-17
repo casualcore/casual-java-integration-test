@@ -150,11 +150,9 @@ The mirrors are now all configured, if you also want to use harbor as the destin
 
 Login to harbor https://harbor.local (default credentials -> `admin/Harbor12345`)
 
-Create a robot account in harbor with project permissions for the repositories, note the token.
+Create a robot account `build-bot` in harbor with project permissions for the repositories, note the token.
 
-Create a secret containing the permissions with an annotation for harbor.local.
-
-e.g:
+Create a secret yaml file `tekton-docker-secret.yaml`, for the robot account credentials and annotation for tekton:
 ```yaml
 apiVersion: v1
 kind: Secret
@@ -167,8 +165,11 @@ stringData:
   username: robot$build-bot
   password: <token>
 ```
+```shell
+kubectl apply -f tekton-docker-secret.yaml
+```
 
-Update the service account used for running pipelines - e.g. adding the tekton docker secret.
+Update the service account used for running pipelines - e.g. adding a reference to the tekton docker secret.
 
 ```shell
 kubectl edit sa default
@@ -180,11 +181,8 @@ Add the secret to the yaml:
 apiVersion: v1
 kind: ServiceAccount
 metadata:
-  creationTimestamp: "2026-11-26T09:36:22Z"
   name: default
   namespace: default
-  resourceVersion: "562893"
-  uid: e13da064-6a20-4273-bdee-73e44c6e2204
 secrets:
 - name: tekton-docker-secret
 ```
