@@ -19,15 +19,11 @@ public class CasualJavaResources
     public static final String CASUAL_JAVA_CONTAINER_NAME = "casual-java";
 
     public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_2_46 = "harbor.local:443/library/casual-java:3.2.46";
-    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_2_47 = "harbor.local:443/library/casual-java:3.2.47";
-    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_2_49 = "harbor.local:443/library/casual-java:3.2.49";
-    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_2_49_GSON = "harbor.local:443/library/casual-java:3.2.49-gson";
     public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_4_8 = "harbor.local:443/library/casual-java:3.4.8";
     public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_7_4 = "harbor.local:443/library/casual-java:3.7.4";
-    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_8_0 = "harbor.local:443/library/casual-java:3.8.0";
-    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_8_0_GSON = "harbor.local:443/library/casual-java:3.8.0-gson";
+    public static final String CASUAL_JAVA_CONTAINER_IMAGE_3_8_7 = "harbor.local:443/library/casual-java:3.8.7";
 
-    public static final String CASUAL_JAVA_CONTAINER_IMAGE = CASUAL_JAVA_CONTAINER_IMAGE_3_8_0;
+    public static final String CASUAL_JAVA_CONTAINER_IMAGE = CASUAL_JAVA_CONTAINER_IMAGE_3_8_7;
     public static final String SIMPLE_CASUAL_JAVA_POD_NAME = "casual-java";
     public static final String SIMPLE_CASUAL_JAVA_POD_NAME_2 = "casual-java-2";
 

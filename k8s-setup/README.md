@@ -12,8 +12,13 @@ flavours of kubernetes.
 
 ## Image Registry
 
-Once the `k8s` image registry is setup you need to update a few files in this repository with the
-correct location of the registry.
+Current image regsitry references a local harbor instance at `harbor.local`, which is used for both mirroring and as a
+registry for created images.
+
+Installation instructions are available here: [harbor install](./harbor-registry-install.md).
+
+Harbor installation is optional. Though if not used, or a different endpoint for harbor is used, you need to update a few
+files in this repository with the correct location of the registry.
 
 If you want you can use the following script to perform this automatically:
 
@@ -26,3 +31,4 @@ or for minikube:
 ```shell
 ./updateImageRegistry.sh $(minikube ip)
 ```
+

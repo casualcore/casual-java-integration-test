@@ -17,6 +17,7 @@ import se.laz.casual.test.tdk8s.TestKube
 import se.laz.casual.test.tdk8s.connection.KubeConnection
 import se.laz.casual.test.tdk8s.exec.ExecResult
 import se.laz.casual.test.tdk8s.resources.ConfigMapFactory
+import se.laz.casual.test.tdk8s.resources.EnvironmentUpdater
 import se.laz.casual.test.tdk8s.resources.FileMount
 import se.laz.casual.test.tdk8s.resources.ImageUpdater
 import se.laz.casual.test.tdk8s.resources.VolumeMounter
@@ -54,14 +55,11 @@ abstract class AbstractCasualIntegrationTest extends Specification
         FileMount fileMount = FileMount.newBuilder(  ).configMap( config ).mountPath( configFile ).build(  )
         casualJavaPod = VolumeMounter.mount( casualJavaPod, fileMount )
 
-        casualJavaPod = casualJavaPod.edit(  ).editSpec(  ).editContainer( 0 )
-                .addNewEnv(  )
-                .withName( "CASUAL_CONFIG_FILE" )
-                .withValue( configFile )
-                .endEnv(  )
-                .endContainer(  )
-                .endSpec(  )
-                .build(  )
+        Map<String,String> envs = [
+                "CASUAL_CONFIG_FILE": configFile,
+        ]
+
+        casualJavaPod = EnvironmentUpdater.setEnvs( casualJavaPod, envs )
 
         tk = TestKube.newBuilder(  )
                 .addConfigMap( "casual-java-config", config )

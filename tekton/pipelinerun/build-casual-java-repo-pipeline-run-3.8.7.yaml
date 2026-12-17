@@ -25,11 +25,11 @@ spec:
         revision: "feature/casual-java-versions-matrix"
     - name: repository-casual-java
       value:
-        revision: "3.8.0"
+        revision: "3.8.7"
         build: "false"
     - name: repository-casual-caller
       value:
-        revision: "3.5.0"
+        revision: "3.5.2"
         build: "false"
     - name: repository-casual-java-test-apps
       value:
@@ -38,11 +38,6 @@ spec:
     - name: casual-java-image
       value:
         name: "casual-java"
-        version: "3.8.0-gson"
-    - name: add-gson-artifacts
-      value: "true"
-    - name: docker
-      value:
-        context: "./casual-java-integration-test/images/casual-java/docker-3.8.0"
+        version: "3.8.7"
   pipelineRef:
     name: build-casual-java-repo-pipeline
