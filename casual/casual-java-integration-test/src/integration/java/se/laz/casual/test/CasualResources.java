@@ -51,6 +51,7 @@ public class CasualResources
                             .endPort()
                         .endTcpSocket()
                     .endReadinessProbe()
+                //.addNewEnv().withName( "CASUAL_LOG" ).withValue( ".*" ).endEnv()
                 .endContainer()
             .endSpec()
             .build();
@@ -66,6 +67,7 @@ public class CasualResources
                     .withImage( CASUAL_CONTAINER_IMAGE )
                     .withImagePullPolicy( "Always" )
                     .addNewPort().withContainerPort( CASUAL_CONTAINER_PORT ).endPort()
+                    //.addNewEnv().withName( "CASUAL_LOG" ).withValue( ".*" ).endEnv()
                 .endContainer()
             .endSpec()
             .build();

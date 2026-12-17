@@ -14,6 +14,7 @@ import se.laz.casual.test.tdk8s.TestKube
 import se.laz.casual.test.tdk8s.connection.KubeConnection
 import se.laz.casual.test.tdk8s.exec.ExecResult
 import se.laz.casual.test.tdk8s.resources.ConfigMapFactory
+import se.laz.casual.test.tdk8s.resources.EnvironmentUpdater
 import se.laz.casual.test.tdk8s.resources.FileMount
 import se.laz.casual.test.tdk8s.resources.ImageUpdater
 import se.laz.casual.test.tdk8s.resources.VolumeMounter
@@ -49,32 +50,28 @@ abstract class AbstractCasualJavaIntegrationTest extends Specification
 
         Pod casualJavaBackend = ImageUpdater.setImage( CasualJavaResources.SIMPLE_CASUAL_JAVA_POD, getCasualJavaImage(  )  )
 
-        casualJavaBackend = casualJavaBackend.edit().editSpec().editContainer( 0 )
-                .editMatchingEnv( env -> env.getName().equals( "CASUAL_HOST") )
-                            .withValue(CasualJavaResources.SIMPLE_CASUAL_JAVA_SERVICE_NAME_2).endEnv()
-                .editMatchingEnv( env -> env.getName().equals( "CASUAL_PORT") )
-                .withValue( "7772" ).endEnv()
-                .addNewEnv().withName( "CASUAL_NETWORK_PROTOCOL_STRICT_VALIDATION" ).withValue( getNetworkProtocolStrictValidation() ).endEnv()
-                .endContainer().endSpec().build()
-
-        casualJavaFrontEnd = casualJavaFrontEnd.edit().editSpec().editContainer( 0 )
-                .addNewEnv().withName( "CASUAL_NETWORK_PROTOCOL_STRICT_VALIDATION" ).withValue( getNetworkProtocolStrictValidation() ).endEnv()
-                .endContainer().endSpec().build()
-
         ConfigMap config = ConfigMapFactory.fromFile( "casual-java-config", Paths.get( "src/integration/resources/casual-config-inbound-discover.json") )
         String configFile = "/opt/jboss/wildfly/casual-config.json"
         FileMount fileMount = FileMount.newBuilder(  ).configMap( config ).mountPath( configFile ).build(  )
         casualJavaBackend = VolumeMounter.mount( casualJavaBackend, fileMount )
         casualJavaFrontEnd = VolumeMounter.mount( casualJavaFrontEnd, fileMount )
 
-        casualJavaBackend = casualJavaBackend.edit(  ).editSpec(  ).editContainer( 0 )
-                .addNewEnv(  )
-                .withName( "CASUAL_CONFIG_FILE" )
-                .withValue( configFile )
-                .endEnv(  )
-                .endContainer(  )
-                .endSpec(  )
-                .build(  )
+        Map<String,String> envsBackEnd = [
+                "CASUAL_CONFIG_FILE": configFile,
+                "CASUAL_HOST": CasualJavaResources.SIMPLE_CASUAL_JAVA_SERVICE_NAME_2,
+                "CASUAL_PORT": "7772",
+                "CASUAL_NETWORK_PROTOCOL_STRICT_VALIDATION": getNetworkProtocolStrictValidation(  ),
+                "CASUAL_INBOUND_STARTUP_MODE": "discover" //required versions 3.4.8, 3.7.4
+        ]
+
+        Map<String,String> envsFrontEnd = [
+                "CASUAL_CONFIG_FILE": configFile,
+                "CASUAL_NETWORK_PROTOCOL_STRICT_VALIDATION": getNetworkProtocolStrictValidation(  ),
+                "CASUAL_INBOUND_STARTUP_MODE": "discover" //required versions 3.4.8, 3.7.4
+        ]
+
+        casualJavaFrontEnd = EnvironmentUpdater.setEnvs( casualJavaFrontEnd, envsFrontEnd )
+        casualJavaBackend = EnvironmentUpdater.setEnvs( casualJavaBackend, envsBackEnd )
 
         tk = TestKube.newBuilder(  )
                 .addConfigMap( "casual-java-config", config )

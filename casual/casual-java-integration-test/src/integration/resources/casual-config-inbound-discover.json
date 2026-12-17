@@ -1,7 +1,7 @@
 {
   "inbound": {
     "startup": {
-      "mode": "DISCOVER",
+      "mode": "discover",
       "services": [
         "casual/example/java/echo"
       ]

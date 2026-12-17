@@ -8,11 +8,11 @@ package se.laz.casual.test.java.matrix
 
 import se.laz.casual.test.CasualJavaResources
 
-class Casual_3_8_0_IntegrationTest extends AbstractCasualJavaIntegrationTest
+class Casual_3_8_7_IntegrationTest extends AbstractCasualJavaIntegrationTest
 {
     @Override
     String getCasualJavaImage()
     {
-        return CasualJavaResources.CASUAL_JAVA_CONTAINER_IMAGE_3_8_0
+        return CasualJavaResources.CASUAL_JAVA_CONTAINER_IMAGE_3_8_7
     }
 }
