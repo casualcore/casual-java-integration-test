@@ -23,11 +23,11 @@ spec:
         revision: "dev"
     - name: repository-casual-java
       value:
-        revision: "3.7.4"
+        revision: "dev"
         build: "false"
     - name: repository-casual-caller
       value:
-        revision: "3.4.4"
+        revision: "dev"
         build: "false"
     - name: repository-casual-java-test-apps
       value:
@@ -36,6 +36,6 @@ spec:
     - name: casual-java-image
       value:
         name: "casual-java"
-        version: "3.7.4-SNAPSHOT"
+        version: "3.8.8-SNAPSHOT"
   pipelineRef:
     name: build-casual-java-repo-pipeline

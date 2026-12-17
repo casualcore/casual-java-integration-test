@@ -33,7 +33,7 @@ Initial integration tests provided include:
 * Test of casual-java (jca) connected to different casual (native) versions (1.6, 1.7 and 1.8).
 * Test of casual-java (jca) fielded.
 * Test of casual (native) version 1.8 against different casual (native) versions (1.6, 1.7 and 1.8). 
-* Test of casual-java (jca) connected to different casual-java (jcd) versions () //TODO: Tests should be bidirectional.
+* Test of casual-java (jca) connected to different casual-java (jcd) versions ()
 
 Integration tests are expected to be run prior to/ in conjunction with a PR and a release.
 
