@@ -13,6 +13,7 @@ import se.laz.casual.test.Http
 import se.laz.casual.test.tdk8s.TestKube
 import se.laz.casual.test.tdk8s.connection.KubeConnection
 import se.laz.casual.test.tdk8s.resources.ConfigMapFactory
+import se.laz.casual.test.tdk8s.resources.EnvironmentUpdater
 import se.laz.casual.test.tdk8s.resources.FileMount
 import se.laz.casual.test.tdk8s.resources.VolumeMounter
 import spock.lang.Shared
@@ -36,14 +37,7 @@ class CasualJavaIntegrationTest extends Specification
         FileMount fileMount = FileMount.newBuilder(  ).configMap( config ).mountPath( configFile ).build(  )
         pod = VolumeMounter.mount( pod, fileMount )
 
-        pod = pod.edit(  ).editSpec(  ).editContainer( 0 )
-                .addNewEnv(  )
-                    .withName( "CASUAL_CONFIG_FILE" )
-                    .withValue( configFile )
-                .endEnv(  )
-                .endContainer(  )
-                .endSpec(  )
-                .build(  )
+        pod = EnvironmentUpdater.setEnv( pod, "CASUAL_CONFIG_FILE", configFile )
 
         tk = TestKube.newBuilder(  )
                 .addConfigMap( "casual-java-config", config )

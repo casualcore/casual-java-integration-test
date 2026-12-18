@@ -10,7 +10,6 @@ RUN $JBOSS_HOME/bin/add-user.sh admin admin --silent
 ARG CASUAL_JAVA_SRC="casual-java"
 ARG CASUAL_CALLER_SRC="casual-caller"
 ARG CASUAL_JAVA_TEST_APPS_SRC="casual-java-test-apps/casual-java-test-app"
-ARG CASUAL_JAVA_INTEGRATION_TEST_SRC="casual-java-integration-test"
 
 ARG CASUAL_JAVA_VERSION=3.4.3
 ARG CASUAL_CALLER_VERSION=3.3.2

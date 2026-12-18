@@ -96,4 +96,3 @@ If you want to use the dashboard, enable the following plugin:
 ```shell
 microk8s enable dashboard
 ```
-

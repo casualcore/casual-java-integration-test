@@ -10,11 +10,13 @@ spec:
   workspaces:
     - name: source
       description: The workspace consisting of the gradle project.
+    - name: cache
+      description: The workspace consisting of the gradle cache
   params:
     - name: IMAGE
       description: Gradle base image.
       type: string
-      default: docker.io/library/gradle:jdk17@sha256:27ed98487dd9c155d555955084dfd33f32d9f7ac5a90a79b1323ab002a1a8b6e
+      default: docker.io/library/eclipse-temurin:21-jdk-ubi10-minimal@sha256:99f2355da072604f23a998566fc3ec733d55075787a4370586d1a97c221e0b18
     - name: casual-java-integration-test-src
       type: string
       default: "$(workspaces.source.path)/casual-java-integration-test"
@@ -36,10 +38,14 @@ spec:
     - name: built-casual-java-test-apps
       description: Boolean specifying if casual-java-test-apps has been built from source.
       type: string
+    - name: download-gson-artifacts
+      description: Boolean specifying if GSON artifacts should be downloaded for the build.
+      type: string
+      default: "false"
     - name: artifact-destination
       description: Destination for downloaded or built artifacts.
       type: string
-      default: "$(workspaces.source.path)/casual-java-integration-test/images/casual-java/docker/files"
+      default: "./casual-java-integration-test/images/casual-java/docker/files"
   results:
     - name: casual-java-version
       description: Version of casual java artifacts.
@@ -74,14 +80,16 @@ spec:
         - name: CASUAL_JAVA_INTEGRATION_TEST_SRC
           value: "$(params.casual-java-integration-test-src)"
         - name: DESTINATION
-          value: "$(params.artifact-destination)"
+          value: "$(workspaces.source.path)/$(params.artifact-destination)"
+        - name: GRADLE_USER_HOME
+          value: $(workspaces.cache.path)
       workingDir: "$(params.casual-java-integration-test-src)"
       script: |
         #!/usr/bin/bash
-        set -e        
+        set -e             
         export CASUAL_JAVA_VERSION=$(cat $(results.casual-java-version.path))
         echo "CASUAL_JAVA_VERSION: " $CASUAL_JAVA_VERSION
-        cmd="./gradlew downloadCasualJava"
+        cmd="./gradlew --no-daemon downloadCasualJava"
         echo "Running gradle task with command below"
         echo "$cmd"
         eval "$cmd"
@@ -100,7 +108,7 @@ spec:
         - name: CASUAL_JAVA_SRC
           value: "$(params.casual-java-src)"
         - name: DESTINATION
-          value: "$(params.artifact-destination)"
+          value: "$(workspaces.source.path)/$(params.artifact-destination)"
       workingDir: $(workspaces.source.path)
       script: |
         #!/usr/bin/bash
@@ -120,14 +128,16 @@ spec:
         - name: CASUAL_JAVA_INTEGRATION_TEST_SRC
           value: "$(params.casual-java-integration-test-src)"
         - name: DESTINATION
-          value: "$(params.artifact-destination)"
+          value: "$(workspaces.source.path)/$(params.artifact-destination)"
+        - name: GRADLE_USER_HOME
+          value: $(workspaces.cache.path)
       workingDir: "$(params.casual-java-integration-test-src)"
       script: |
         #!/usr/bin/bash
         set -e
         export CASUAL_CALLER_VERSION=$(cat $(results.casual-caller-version.path))
         echo "CASUAL_CALLER_VERSION: " $CASUAL_CALLER_VERSION
-        cmd="./gradlew downloadCasualCaller"
+        cmd="./gradlew --no-daemon downloadCasualCaller"
         echo "Running gradle task with command below"
         echo "$cmd"
         eval "$cmd"
@@ -146,7 +156,7 @@ spec:
         - name: CASUAL_CALLER_SRC
           value: "$(params.casual-caller-src)"
         - name: DESTINATION
-          value: "$(params.artifact-destination)"
+          value: "$(workspaces.source.path)/$(params.artifact-destination)"
       workingDir: $(workspaces.source.path)
       script: |
         #!/usr/bin/bash
@@ -166,7 +176,7 @@ spec:
         - name: CASUAL_JAVA_SRC
           value: "$(params.casual-java-src)"
         - name: DESTINATION
-          value: "$(params.artifact-destination)/configs"
+          value: "$(workspaces.source.path)/$(params.artifact-destination)/configs"
       workingDir: $(workspaces.source.path)
       script: |
         #!/usr/bin/bash
@@ -183,7 +193,7 @@ spec:
         - name: CASUAL_JAVA_TEST_APPS_SRC
           value: "$(params.casual-java-test-apps-src)"
         - name: DESTINATION
-          value: "$(params.artifact-destination)"
+          value: "$(workspaces.source.path)/$(params.artifact-destination)"
       workingDir: $(workspaces.source.path)
       script: |
         #!/usr/bin/bash
@@ -195,5 +205,31 @@ spec:
         pwd
       when:
         - input: "$(params.built-casual-java-test-apps)"
+          operator: in
+          values: [ "true" ]
+    - name: download-artifacts-gson
+      image: $(params.IMAGE)
+      env:
+        - name: CASUAL_JAVA_INTEGRATION_TEST_SRC
+          value: "$(params.casual-java-integration-test-src)"
+        - name: DESTINATION
+          value: "$(workspaces.source.path)/$(params.artifact-destination)"
+        - name: GRADLE_USER_HOME
+          value: $(workspaces.cache.path)
+      workingDir: "$(params.casual-java-integration-test-src)"
+      script: |
+        #!/usr/bin/bash
+        set -e             
+        cmd="./gradlew --no-daemon downloadGson"
+        echo "Running gradle task with command below"
+        echo "$cmd"
+        eval "$cmd"
+        echo "Copying downloaded artifacts"
+        cp $CASUAL_JAVA_INTEGRATION_TEST_SRC/build/runtime/* $DESTINATION        
+        ls -l $DESTINATION
+        cd $DESTINATION
+        pwd
+      when:
+        - input: "$(params.download-gson-artifacts)"
           operator: in
           values: [ "true" ]
