@@ -22,7 +22,7 @@ spec:
       value: harbor.local:443/library
     - name: repository-casual-java-integration-test
       value:
-        revision: "dev"
+        revision: "feature/casual-java-regression-tests"
     - name: repository-casual-java
       value:
         revision: "3.2.46"
@@ -43,6 +43,6 @@ spec:
       value: "true"
     - name: docker
       value:
-        context: "./casual-java-integration-test/images/casual-java/docker-3.2"
+        context: "./casual-java-integration-test/images/casual-java/3.2.46/docker"
   pipelineRef:
     name: build-casual-java-repo-pipeline

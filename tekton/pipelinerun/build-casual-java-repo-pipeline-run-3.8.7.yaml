@@ -22,7 +22,7 @@ spec:
       value: harbor.local:443/library
     - name: repository-casual-java-integration-test
       value:
-        revision: "dev"
+        revision: "feature/casual-java-regression-tests"
     - name: repository-casual-java
       value:
         revision: "3.8.7"
@@ -33,7 +33,7 @@ spec:
         build: "false"
     - name: repository-casual-java-test-apps
       value:
-        revision: "feature/jdk21"
+        revision: "2.0.7"
         build: "true"
     - name: casual-java-image
       value:

@@ -46,17 +46,17 @@ abstract class AbstractCasualJavaIntegrationTest extends Specification
 
     def setupSpec()
     {
-        Pod casualJavaFrontEnd = CasualJavaResources.SIMPLE_CASUAL_JAVA_POD_2
+        Pod casualJavaFixedVersion = CasualJavaResources.SIMPLE_CASUAL_JAVA_POD_2
 
-        Pod casualJavaBackend = ImageUpdater.setImage( CasualJavaResources.SIMPLE_CASUAL_JAVA_POD, getCasualJavaImage(  )  )
+        Pod casualJavaDynamicVersion = ImageUpdater.setImage( CasualJavaResources.SIMPLE_CASUAL_JAVA_POD, getCasualJavaImage(  )  )
 
         ConfigMap config = ConfigMapFactory.fromFile( "casual-java-config", Paths.get( "src/integration/resources/casual-config-inbound-discover.json") )
         String configFile = "/opt/jboss/wildfly/casual-config.json"
         FileMount fileMount = FileMount.newBuilder(  ).configMap( config ).mountPath( configFile ).build(  )
-        casualJavaBackend = VolumeMounter.mount( casualJavaBackend, fileMount )
-        casualJavaFrontEnd = VolumeMounter.mount( casualJavaFrontEnd, fileMount )
+        casualJavaDynamicVersion = VolumeMounter.mount( casualJavaDynamicVersion, fileMount )
+        casualJavaFixedVersion = VolumeMounter.mount( casualJavaFixedVersion, fileMount )
 
-        Map<String,String> envsBackEnd = [
+        Map<String,String> envsDynamicVersion = [
                 "CASUAL_CONFIG_FILE": configFile,
                 "CASUAL_HOST": CasualJavaResources.SIMPLE_CASUAL_JAVA_SERVICE_NAME_2,
                 "CASUAL_PORT": "7772",
@@ -64,19 +64,19 @@ abstract class AbstractCasualJavaIntegrationTest extends Specification
                 "CASUAL_INBOUND_STARTUP_MODE": "discover" //required versions 3.4.8, 3.7.4
         ]
 
-        Map<String,String> envsFrontEnd = [
+        Map<String,String> envsFixedVersion = [
                 "CASUAL_CONFIG_FILE": configFile,
                 "CASUAL_NETWORK_PROTOCOL_STRICT_VALIDATION": getNetworkProtocolStrictValidation(  ),
                 "CASUAL_INBOUND_STARTUP_MODE": "discover" //required versions 3.4.8, 3.7.4
         ]
 
-        casualJavaFrontEnd = EnvironmentUpdater.setEnvs( casualJavaFrontEnd, envsFrontEnd )
-        casualJavaBackend = EnvironmentUpdater.setEnvs( casualJavaBackend, envsBackEnd )
+        casualJavaFixedVersion = EnvironmentUpdater.setEnvs( casualJavaFixedVersion, envsFixedVersion )
+        casualJavaDynamicVersion = EnvironmentUpdater.setEnvs( casualJavaDynamicVersion, envsDynamicVersion )
 
         tk = TestKube.newBuilder(  )
                 .addConfigMap( "casual-java-config", config )
-                .addPod( CasualJavaResources.SIMPLE_CASUAL_JAVA_POD_NAME,  casualJavaBackend )
-                .addPod( CasualJavaResources.SIMPLE_CASUAL_JAVA_POD_NAME_2, casualJavaFrontEnd )
+                .addPod( CasualJavaResources.SIMPLE_CASUAL_JAVA_POD_NAME,  casualJavaDynamicVersion )
+                .addPod( CasualJavaResources.SIMPLE_CASUAL_JAVA_POD_NAME_2, casualJavaFixedVersion )
                 .addService( "casual-java-svc", CasualJavaResources.SIMPLE_CASUAL_JAVA_SERVICE )
                 .addService( "casual-java-svc-2", CasualJavaResources.SIMPLE_CASUAL_JAVA_SERVICE_2 )
                 .addProvisioningProbe( "casual inbound connection casual-java-2.", (t)->{
@@ -126,7 +126,7 @@ abstract class AbstractCasualJavaIntegrationTest extends Specification
 
     }
 
-    def "Call service front to back."()
+    def "Call service fixed version to dynamic version."()
     {
         given:
         String payload = "{\"id\":1,\"name\":\"myname\"}"
@@ -144,7 +144,7 @@ abstract class AbstractCasualJavaIntegrationTest extends Specification
         response.body(  ) == payload
     }
 
-    def "Call service back to front."()
+    def "Call service dynamic version to fixed version."()
     {
         given:
         String payload = "{\"id\":1,\"name\":\"myname\"}"

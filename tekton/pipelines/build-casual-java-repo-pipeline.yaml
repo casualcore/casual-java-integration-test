@@ -86,7 +86,7 @@ spec:
         dockerfile:
           type: string
       default:
-        context: "./casual-java-integration-test/images/casual-java/docker/"
+        context: "./casual-java-integration-test/images/casual-java/default/docker/"
         dockerfile: "Dockerfile"
   tasks:
     - name: clone-casual-java-integration-test
